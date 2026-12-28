@@ -4,20 +4,17 @@ name: CVBER CLIENT APK BUILDER
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
-      - master
+    branches: [main, master]
 
 permissions:
   contents: read
 
 jobs:
   build:
-    name: Build CVBER Android APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download project
+      - name: Checkout project
         uses: actions/checkout@v4
 
       - name: Setup Java 17
@@ -33,11 +30,16 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
-      - name: Build Android APK
-        run: gradle assembleDebug
+      - name: Build APK
+        run: gradle --no-daemon assembleDebug
 
-      - name: Upload CVBER APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: CVBER-BEDROCK-MOBILE-APK
